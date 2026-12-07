@@ -2,7 +2,12 @@ import os
 import sys
 import shutil
 import subprocess
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
+
+PRIMARY_GPU_MIN_RESERVE_MB = 1024
+SECONDARY_GPU_DEFAULT_RESERVE_MB = 512
+SECONDARY_GPU_MAX_RESERVE_MB = 512
+
 
 def find_nvidia_smi() -> str:
     """動態定位 nvidia-smi 執行檔，避免依賴特定系統環境變數"""
@@ -13,38 +18,47 @@ def find_nvidia_smi() -> str:
     candidate_paths = [
         r"C:\Windows\System32\nvidia-smi.exe",
         r"C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe",
-        r"C:\Windows\SysWOW64\nvidia-smi.exe"
+        r"C:\Windows\SysWOW64\nvidia-smi.exe",
     ]
     for path in candidate_paths:
         if os.path.exists(path):
             return path
-            
+
     return ""
+
 
 def get_nvidia_gpus() -> List[Dict[str, Any]]:
     """動態取得所有 GPU 的詳細硬體遙測資料 (支援 CLI 與 pynvml 雙軌機制)"""
     smi_executable = find_nvidia_smi()
-    
+
     if smi_executable:
         cmd = [
             smi_executable,
-            "--query-gpu=index,name,memory.total,memory.free,temperature.gpu",
-            "--format=csv,noheader,nounits"
+            "--query-gpu=index,name,memory.total,memory.free,temperature.gpu,compute_cap",
+            "--format=csv,noheader,nounits",
         ]
         try:
-            output = subprocess.check_output(cmd, encoding="utf-8").strip()
+            creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+            output = subprocess.check_output(cmd, encoding="utf-8", creationflags=creationflags).strip()
             if output:
                 gpus = []
                 for line in output.split("\n"):
                     parts = [p.strip() for p in line.split(",")]
                     if len(parts) >= 5:
+                        cc_val: Optional[float] = None
+                        if len(parts) >= 6:
+                            try:
+                                cc_val = float(parts[5])
+                            except (ValueError, TypeError):
+                                cc_val = None
                         gpus.append({
                             "index": int(parts[0]),
                             "name": parts[1],
                             "total_mb": int(parts[2]),
                             "free_mb": int(parts[3]),
                             "total_gb": round(int(parts[2]) / 1024, 1),
-                            "temp": int(parts[4])
+                            "temp": int(round(float(parts[4]))),
+                            "compute_cap": cc_val,
                         })
                 return gpus
         except Exception as e:
@@ -52,6 +66,7 @@ def get_nvidia_gpus() -> List[Dict[str, Any]]:
 
     try:
         import pynvml
+
         pynvml.nvmlInit()
         device_count = pynvml.nvmlDeviceGetCount()
         gpus = []
@@ -62,16 +77,23 @@ def get_nvidia_gpus() -> List[Dict[str, Any]]:
                 name = name.decode("utf-8")
             mem_info = pynvml.nvmlDeviceGetMemoryInfo(handle)
             temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
-            
+
             total_mb = int(mem_info.total / (1024 ** 2))
             free_mb = int(mem_info.free / (1024 ** 2))
+            cc_val: Optional[float] = None
+            try:
+                major, minor = pynvml.nvmlDeviceGetCudaComputeCapability(handle)
+                cc_val = float(f"{major}.{minor}")
+            except Exception:
+                cc_val = None
             gpus.append({
                 "index": i,
                 "name": name,
                 "total_mb": total_mb,
                 "free_mb": free_mb,
                 "total_gb": round(total_mb / 1024, 1),
-                "temp": temp
+                "temp": temp,
+                "compute_cap": cc_val,
             })
         pynvml.nvmlShutdown()
         return gpus
@@ -80,10 +102,58 @@ def get_nvidia_gpus() -> List[Dict[str, Any]]:
 
     return []
 
+
+def is_blackwell_gpu(gpu: Dict[str, Any]) -> bool:
+    """Return True when a GPU is NVIDIA Blackwell (sm_120+ / compute_cap >= 12.0)."""
+    cc = gpu.get("compute_cap")
+    if cc is not None:
+        try:
+            return float(cc) >= 12.0
+        except (ValueError, TypeError):
+            pass
+    name = str(gpu.get("name") or "").lower()
+    return any(tok in name for tok in ("rtx 50", "blackwell", "gb10", "gb20"))
+
+
+def partition_blackwell_gpus(
+    gpus: List[Dict[str, Any]],
+    *,
+    primary_reserve_mb: int = PRIMARY_GPU_MIN_RESERVE_MB,
+) -> Dict[str, Any]:
+    """Split detected GPUs into Blackwell-supported vs unsupported cards."""
+    supported: List[Dict[str, Any]] = []
+    unsupported: List[Dict[str, Any]] = []
+    for pos, g in enumerate(gpus or []):
+        item = dict(g)
+        item.setdefault("index", pos)
+        if is_blackwell_gpu(item):
+            supported.append(item)
+        else:
+            unsupported.append(item)
+
+    total_supported_mb = sum(int(g.get("total_mb") or 0) for g in supported)
+    reserve_sum = 0
+    for g in supported:
+        if int(g.get("index", 0)) == 0:
+            reserve_sum += max(PRIMARY_GPU_MIN_RESERVE_MB, int(primary_reserve_mb))
+        else:
+            reserve_sum += 256
+    usable_supported_mb = max(0, total_supported_mb - reserve_sum)
+    return {
+        "supported": supported,
+        "unsupported": unsupported,
+        "supported_indices": [int(g["index"]) for g in supported],
+        "total_supported_mb": total_supported_mb,
+        "total_supported_gb": round(total_supported_mb / 1024, 2),
+        "usable_supported_mb": usable_supported_mb,
+        "usable_supported_gb": round(usable_supported_mb / 1024, 2),
+    }
+
+
 def get_recommended_context_size(model_file_size_gb: float, total_vram_gb: float) -> int:
     """
     IE 動態平衡算式：
-    剩餘顯存 = 總顯存 - 模型權重 - CUDA 基礎底噪 (約 1.2G)
+    剩餘顯存 = 總顯存 - 模型權重 - CUDA 基礎底噪 (約 1.5G)
     """
     if total_vram_gb <= 0:
         return 4096
@@ -102,58 +172,234 @@ def get_recommended_context_size(model_file_size_gb: float, total_vram_gb: float
     else:
         return 2048
 
-def calculate_hardware_plan(gpus: List[Dict[str, Any]], custom_ctx: int = None, model_size_gb: float = 0.0) -> Dict[str, Any]:
-    gpu_count = len(gpus)
-    if gpu_count == 0:
+
+def plan_multi_gpu_vram(
+    gpus: List[Dict[str, Any]],
+    *,
+    primary_gpu_index: int = 0,
+    primary_reserve_mb: int = PRIMARY_GPU_MIN_RESERVE_MB,
+    secondary_reserve_mb: int = SECONDARY_GPU_DEFAULT_RESERVE_MB,
+    model_vram_mb: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    R3 多 GPU VRAM 預留規劃：
+    - 主 GPU (Slot 1 / primary_gpu_index) 永遠固定保留 >= 1024 MiB (1.0 GB)
+    - 副 GPU 允許塞滿 (0 MiB) 或保留最多 512 MiB (0.5 GB)，預設 512 MiB
+    - 若指定 model_vram_mb，優先填滿副 GPU 可用容量，剩餘需求再分配給主 GPU
+    """
+    effective_primary_reserve = max(PRIMARY_GPU_MIN_RESERVE_MB, int(primary_reserve_mb))
+    effective_secondary_reserve = max(0, min(SECONDARY_GPU_MAX_RESERVE_MB, int(secondary_reserve_mb)))
+
+    if not gpus:
         return {
-            "tier": "CPU_ONLY",
-            "ngl": 0,
-            "ctx": custom_ctx or 4096,
+            "primary_gpu": None,
+            "primary_reserve_mb": effective_primary_reserve,
+            "secondary_reserve_mb": effective_secondary_reserve,
+            "gpu_allocations": [],
+            "total_usable_mb": 0,
+            "total_usable_gb": 0.0,
             "tensor_split": None,
-            "desc": "未偵測到 Nvidia GPU，切換至純 CPU 推論模式"
+            "strata_gpu_order": [],
+            "strata_gpu_roles": {},
+            "vram_reserve_mib": effective_primary_reserve,
         }
 
-    total_vram_gb = sum(g["total_gb"] for g in gpus)
-    rec_ctx = get_recommended_context_size(model_size_gb, total_vram_gb) if model_size_gb > 0 else 16384
+    normalized = []
+    for pos, g in enumerate(gpus):
+        idx = int(g.get("index", pos))
+        total_mb = int(g.get("total_mb") or round(float(g.get("total_gb", 0)) * 1024))
+        normalized.append({
+            "index": idx,
+            "name": str(g.get("name", f"GPU {idx}")),
+            "total_mb": max(0, total_mb),
+        })
 
-    # 雙卡及多卡切片計算
-    if gpu_count >= 2:
-        g0_vram = gpus[0]["total_mb"]
-        g1_vram = gpus[1]["total_mb"]
-        
-        # 修正：llama.cpp 標準格式使用「逗號分隔」
-        ratio_str = f"{max(1, round(g0_vram / 1024))},{max(1, round(g1_vram / 1024))}"
+    normalized.sort(key=lambda item: item["index"])
+    available_indices = {item["index"] for item in normalized}
+    actual_primary = int(primary_gpu_index) if int(primary_gpu_index) in available_indices else normalized[0]["index"]
 
-        if total_vram_gb <= 20:
-            tier = "V4-D16 (雙卡切片 16G 緊湊版)"
-        elif total_vram_gb <= 36:
-            tier = "V5-D24 (雙卡切片 24G 旗艦版)"
-        else:
-            tier = "V6-D48 (雙卡切片 48G 終極版)"
+    allocations: List[Dict[str, Any]] = []
+    for item in normalized:
+        idx = item["index"]
+        is_primary = idx == actual_primary
+        reserved_mb = effective_primary_reserve if is_primary else effective_secondary_reserve
+        usable_mb = max(0, item["total_mb"] - reserved_mb)
+        allocations.append({
+            "index": idx,
+            "name": item["name"],
+            "role": "main" if is_primary else "helper",
+            "total_mb": item["total_mb"],
+            "reserved_mb": reserved_mb,
+            "usable_mb": usable_mb,
+            "allocated_mb": usable_mb if model_vram_mb is None else 0,
+            "reserved_gb": round(reserved_mb / 1024, 2),
+            "usable_gb": round(usable_mb / 1024, 2),
+        })
 
-        return {
-            "tier": tier,
-            "ngl": 99,
-            "ctx": custom_ctx or rec_ctx,
-            "tensor_split": ratio_str,
-            "desc": f"雙卡平行加速，分配比率: {ratio_str}"
-        }
+    if model_vram_mb is not None and int(model_vram_mb) > 0:
+        remaining = int(model_vram_mb)
+        for alloc in allocations:
+            if alloc["role"] != "main":
+                take = min(alloc["usable_mb"], remaining)
+                alloc["allocated_mb"] = take
+                remaining -= take
+        for alloc in allocations:
+            if alloc["role"] == "main":
+                take = min(alloc["usable_mb"], remaining)
+                alloc["allocated_mb"] = take
+                remaining -= take
 
-    # 單卡規格
-    vram = gpus[0]["total_gb"]
-    if vram <= 9:
-        tier = "V1-S8 (單卡 8G 輕量版)"
-    elif vram <= 13:
-        tier = "V2-S12 (單卡 12G 進階版)"
-    elif vram <= 18:
-        tier = "V3-S16 (單卡 16G 效能版)"
-    else:
-        tier = "V4-S24 (單卡 24G 滿血版)"
+    total_usable_mb = sum(a["usable_mb"] for a in allocations)
+    tensor_split = (
+        ",".join(str(max(1, a["usable_mb"])) for a in allocations)
+        if len(allocations) >= 2
+        else None
+    )
+    strata_gpu_order = [a["index"] for a in allocations if a["role"] != "main"] + [
+        a["index"] for a in allocations if a["role"] == "main"
+    ]
+    strata_gpu_roles = {str(a["index"]): a["role"] for a in allocations}
 
     return {
-        "tier": tier,
-        "ngl": 99,
-        "ctx": custom_ctx or rec_ctx,
-        "tensor_split": None,
-        "desc": f"單卡模式加速，顯存: {vram} GB"
+        "primary_gpu": actual_primary,
+        "primary_reserve_mb": effective_primary_reserve,
+        "secondary_reserve_mb": effective_secondary_reserve,
+        "gpu_allocations": allocations,
+        "total_usable_mb": total_usable_mb,
+        "total_usable_gb": round(total_usable_mb / 1024, 2),
+        "tensor_split": tensor_split,
+        "strata_gpu_order": strata_gpu_order,
+        "strata_gpu_roles": strata_gpu_roles,
+        "vram_reserve_mib": effective_primary_reserve,
+    }
+
+
+def calculate_hardware_plan(
+    gpus: List[Dict[str, Any]],
+    custom_ctx: int = 32768,
+    *,
+    primary_reserve_mb: int = PRIMARY_GPU_MIN_RESERVE_MB,
+    secondary_reserve_mb: int = SECONDARY_GPU_DEFAULT_RESERVE_MB,
+    model_vram_mb: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    雙卡與單卡算力分流最佳化策略：
+    - 整合 R3 多 GPU VRAM 預留規劃（主卡 >= 1024 MiB，副卡 0..512 MiB）
+    - 完整保留既有回傳鍵（tier, ngl, main_gpu, tensor_split, desc）
+    """
+    vram_plan = plan_multi_gpu_vram(
+        gpus,
+        primary_gpu_index=0,
+        primary_reserve_mb=primary_reserve_mb,
+        secondary_reserve_mb=secondary_reserve_mb,
+        model_vram_mb=model_vram_mb,
+    )
+    gpu_count = len(vram_plan["gpu_allocations"])
+
+    if gpu_count >= 2:
+        plan = {
+            "tier": "V5-D28 (副卡滿載 / 主卡留 1GB 雙卡戰略版)",
+            "ngl": 99,
+            "main_gpu": vram_plan["primary_gpu"],
+            "tensor_split": vram_plan["tensor_split"],
+            "desc": (
+                f"優先填滿副卡 (預留 {vram_plan['secondary_reserve_mb']} MiB)，"
+                f"主卡 GPU {vram_plan['primary_gpu']} 固定保留 {vram_plan['primary_reserve_mb']} MiB"
+            ),
+        }
+    elif gpu_count == 1:
+        only_gpu = vram_plan["gpu_allocations"][0]
+        vram = round(only_gpu["total_mb"] / 1024, 1)
+        plan = {
+            "tier": f"V3-S{int(vram)} (單卡直推版)",
+            "ngl": 99,
+            "main_gpu": vram_plan["primary_gpu"],
+            "tensor_split": None,
+            "desc": (
+                f"單卡模式運行，總顯存: {vram} GB "
+                f"(保留 {vram_plan['primary_reserve_mb']} MiB)"
+            ),
+        }
+    else:
+        plan = {
+            "tier": "CPU-ONLY (純計算機模式)",
+            "ngl": 0,
+            "main_gpu": 0,
+            "tensor_split": None,
+            "desc": "未檢測到可用的 NVIDIA GPU，切換至純 CPU 推論",
+        }
+
+    plan.update(vram_plan)
+    return plan
+
+
+def estimate_vram_audit(
+    backend: str,
+    model_size_gb: float,
+    ctx_size: int,
+    gpus: List[Dict[str, Any]],
+    *,
+    n_slot: int = 1,
+    kv_type: str = "int8",
+    primary_reserve_mb: int = PRIMARY_GPU_MIN_RESERVE_MB,
+    secondary_reserve_mb: int = SECONDARY_GPU_DEFAULT_RESERVE_MB,
+) -> Dict[str, Any]:
+    """
+    共用的 VRAM CONSUMPTION ANALYZER 試算器，支援 llama.cpp 與 Strata（含 n_slot 並發 KV 倍率）。
+    """
+    kv_key = str(kv_type or "int8").strip().lower()
+    kv_gb_per_1k = {
+        "fp16": 0.136,
+        "f16": 0.136,
+        "bf16": 0.136,
+        "fp8": 0.068,
+        "int8": 0.068,
+        "q8_0": 0.068,
+        "k8v4": 0.051,
+        "q4_0": 0.036,
+    }.get(kv_key, 0.068)
+
+    effective_slots = max(1, int(n_slot))
+    effective_ctx = max(0, int(ctx_size))
+    kv_cache_gb = round((effective_ctx / 1024.0) * kv_gb_per_1k * effective_slots, 2)
+    runtime_overhead_gb = 1.15
+    model_gb = max(0.0, float(model_size_gb))
+    total_estimate_gb = round(model_gb + kv_cache_gb + runtime_overhead_gb, 2)
+
+    vram_plan = plan_multi_gpu_vram(
+        gpus,
+        primary_gpu_index=0,
+        primary_reserve_mb=primary_reserve_mb,
+        secondary_reserve_mb=secondary_reserve_mb,
+        model_vram_mb=int(round(total_estimate_gb * 1024)),
+    )
+
+    total_physical_mb = sum(a["total_mb"] for a in vram_plan["gpu_allocations"])
+    total_physical_gb = round(total_physical_mb / 1024, 2)
+    total_usable_gb = vram_plan["total_usable_gb"]
+    remaining_usable_gb = round(total_usable_gb - total_estimate_gb, 2)
+    remaining_physical_gb = round(total_physical_gb - total_estimate_gb, 2)
+
+    if remaining_usable_gb >= 2.0:
+        status = "green"
+    elif remaining_usable_gb >= 0.0:
+        status = "yellow"
+    else:
+        status = "red"
+
+    return {
+        "backend": backend,
+        "model_size_gb": round(model_gb, 2),
+        "ctx_size": effective_ctx,
+        "n_slot": effective_slots,
+        "kv_type": kv_key,
+        "kv_cache_gb": kv_cache_gb,
+        "runtime_overhead_gb": runtime_overhead_gb,
+        "total_estimate_gb": total_estimate_gb,
+        "total_physical_gb": total_physical_gb,
+        "total_usable_gb": total_usable_gb,
+        "remaining_usable_gb": remaining_usable_gb,
+        "remaining_physical_gb": remaining_physical_gb,
+        "status": status,
+        **vram_plan,
     }

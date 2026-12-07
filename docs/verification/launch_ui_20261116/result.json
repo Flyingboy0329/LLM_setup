@@ -1,0 +1,32 @@
+{
+  "tools": [
+    "tool_execute_command",
+    "tool_get_stock",
+    "tool_linear_programming",
+    "tool_list_models",
+    "tool_read_file",
+    "tool_read_webpage",
+    "tool_symbolic_math",
+    "tool_system_telemetry",
+    "tool_web_search",
+    "tool_write_file"
+  ],
+  "geometry": {
+    "log_height": 446,
+    "calc_height": 446,
+    "mcp_panel_height": 165,
+    "network_panel_height": 162
+  },
+  "mcp_initialize": true,
+  "mcp_list_tools": true,
+  "mcp_readonly_call": true,
+  "protected_write_denied": true,
+  "mcp_stopped": true,
+  "close_stops_mcp": true,
+  "model_started": false,
+  "engine_argument_parse_exit": 0,
+  "no_mmap_arguments": [
+    "--load-mode",
+    "none"
+  ]
+}

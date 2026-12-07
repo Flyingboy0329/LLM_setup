@@ -1,66 +1,77 @@
-﻿# ⚡ LLM_SetUp Tool [AI Director Studio v1.0]
+# ⚡ Ahpan LLM_Setup Tool (v1.1.5 ARTIFACT)
 
-> 專為雙卡/多卡工作站打造的賽博工控級大型語言模型 (LLM) 推論控制台。  
-> 具備實時硬體遙測、VRAM 顯存動態防呆審核 (Poka-Yoke)、雙卡張量切片與 ngrok 私人外網穿透隧道。
-
----
-
-## 🌟 核心特色
-
-- 🎮 **賽博龐克工控儀表板**：深色科技介面，實時監控 CPU / RAM 水缸 / 雙 GPU 顯存與溫度 / 磁碟剩餘空間。
-- ⚖️️ **動態顯存審計 (VRAM Consumption Analyzer)**：
-  - 自動解析 GGUF 量化規格與模型權重基底。
-  - 精確試算不同 Context 視窗下的 KV Cache 消耗與 CUDA 驅動底噪。
-  - 內建安全緩衝判定，保留 $\ge 3\text{ GB}$ 顯存保障前台遊戲 (LoL / 特戰) 幀率不掉幀。
-- ⚡ **雙卡張量切片 (Tensor Split)**：原生支援不同架構雙卡（如 RTX 5060 Ti + RTX 3060）負載分配，壓榨硬體極限。
-- 🧠 **深度思考推理 (Reasoning) 開關**：可自由開啟思維鏈或切換為極速秒回模式。
-- 🌐 **ngrok 專屬外網穿透**：一鍵開啟安全外網通道，搭配管理員金鑰，隨時隨地用手機或跨裝置調用模型。
+> **Dual-GPU Local LLM Workstation, In-App Hugging Face Hub & Autonomous `nanobot` Agent Console**  
+> Built for Windows CUDA workstations (`llama.cpp` + `Strata` + `Basalt`), combining hardware-aware VRAM + System RAM spillover planning, automatic GGUF PLE/N-gram `-ot` offloading, in-app Hugging Face repo browsing, and scheduled `nanobot` AI tasks with Taiwan-ready push channels.
 
 ---
 
-## 🚀 快速開始
+## 📥 Direct Downloads & Releases
 
-### 方式 1：下載綠色免安裝整合包 (推薦)
-1. 前往本倉庫 **Releases** 頁面，下載最新的 LLM_Setup_Portable.zip。
-2. 解壓縮至任意資料夾。
-3. 將你的 .gguf 模型放入 Models/ 目錄。
-4. 雙擊執行 Ahpan_LLM_Setup Tool.exe 即可啟動。
+- 📦 **[Download Latest Portable Release (v1.1.5)](https://github.com/Flyingboy0329/LLM_setup/releases/latest)** — Pre-packaged `Ahpan_LLM_Setup_Tool_v1.1.5.exe` + `llama-server.exe` (`b13041` CUDA 13.5) + CUDA DLLs. Extract and run!
+- 🔖 Browse all versions under **[Releases](https://github.com/Flyingboy0329/LLM_setup/releases)**.
 
-### 方式 2：使用 Python 原始碼執行
-\\\ash
-# 1. 複製倉庫
-git clone https://github.com/<你的用戶名>/LLM_setup.git
+---
+
+## 🚀 Quick Start
+
+### Option A: Portable Release Zip (No Python Required)
+1. Download and extract **`LLM_Setup_Portable_v1.1.5.zip`** from **[Releases](https://github.com/Flyingboy0329/LLM_setup/releases/latest)**.
+2. Place your `.gguf` / Strata / Basalt models in `Models/` (or download directly inside the app's **📦 模型 (HF)** tab).
+3. Double-click **`Ahpan_LLM_Setup_Tool_v1.1.5.exe`** (or `Start_LLM_Setup.cmd`).
+
+> **💡 CPU Package Temperature Note (Optional)**:  
+> In-process CPU temperature telemetry uses `LibreHardwareMonitorLib.dll` (`hardware_monitor/`) + `pythonnet`. To read live CPU package temperatures on Windows, install the **PawnIO** driver and run as **Administrator**; without it, the app safely falls back to `N/A`.
+
+### Option B: PowerShell Fresh Deploy from GitHub (Always Latest Source + Latest `llama.cpp`)
+Open **PowerShell** in your target folder and run:
+
+```powershell
+# 1. Clone the repository
+git clone https://github.com/Flyingboy0329/LLM_setup.git
 cd LLM_setup
 
-# 2. 安裝必要套件
-pip install -r requirements.txt
+# 2. One-click PowerShell bootstrap (creates .venv, installs all dependencies, downloads latest llama.cpp CUDA, launches UI)
+powershell -ExecutionPolicy Bypass -File .\Install_And_Run.ps1
+```
 
-# 3. 執行主程式
-python gui/app_window.py
-\\\
+Or run step-by-step in **PowerShell**:
 
----
-
-## 🔄 llama-server 推論引擎更新指引 (方案 B)
-
-若 llama.cpp 官方推出新版本，你可以隨時升級引擎本體：
-
-1. 前往官方倉庫：[llama.cpp Releases](https://github.com/ggml-org/llama.cpp/releases)。
-2. 下載符合你環境的 Windows CUDA 預編譯包（例如 \llama-bXXXX-bin-win-cuda-cu12.x-x64.zip\）。
-3. 將壓縮包內的 **\llama-server.exe\** 以及所有 **\*.dll\** 檔案解壓覆蓋至本專案根目錄。
-4. 重開工作站，即可無痛升級最新推論核心！
+```powershell
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
+.\.venv\Scripts\python.exe -c "from pathlib import Path; from core.llama_updater import fetch_latest_llama_cuda_release, download_and_extract_llama_release; rel = fetch_latest_llama_cuda_release('cuda-13.5-x64'); download_and_extract_llama_release(rel['url'], Path('.'), progress_cb=print)"
+.\.venv\Scripts\python.exe gui\app_window.py
+```
 
 ---
 
-## 🌐 私人外網連線 (Discord / 行動裝置)
+## ⚡ What's New & Core Architecture (v1.1.5)
 
-1. 在主工作台點擊 **\🚀 啟動模型\**。
-2. 雙擊執行根目錄下的 **\Ahpan_啟動ngrok外網穿透.bat\**。
-3. 複製介面上的 **管理員金鑰** 與 ngrok 穿透網址，即可在遠端裝置或提供給好友安全使用。
+### 1. 🏠 Workstation Overview & 3-Tier Memory Bar
+- Live GPU / CPU / RAM / Disk telemetry with a custom **3-tier memory bar (`GPU VRAM -> System RAM -> Disk`)** pinning your active model footprint.
+- 4 one-click status cards (Last Model, `nanobot` Schedule, Local MCP Server `:8765`, Installed Library) + Top-3 workstation-matched recommendations with dynamic quantization dropdowns.
+
+### 2. 📦 In-App Hugging Face Hub + 3-Engine `tokens/sec` Estimator
+- **No Browser Needed**: Search Hugging Face repos and inspect full repository trees (`GGUF`, `mmproj`, `MTP`, `Strata/Pack`, `config.json`) right inside the app.
+- **3-Engine Speed Capsules (`L` llama.cpp / `S` Strata / `B` Basalt)**: Estimates `tokens/sec` including **System RAM spillover** and **Basalt Blackwell-only (`sm_120+`)** filtering (`🔴 <20`, `🟡 20–50`, `🟢 ≥51 t/s`).
+- **Per-File Live Progress Bars**: Concurrent background PowerShell downloads directly into your configured `Models/` folder, with `HF_TOKEN` management in **⚙️ Settings**.
+
+### 3. ▶ Multi-Engine Execution Console (`llama.cpp` + `Strata` + `Basalt`)
+- **`llama.cpp` (`b13041` CUDA 13.5+)**: Supports Qwen4 / Qwen3.5 / Gemma4, dynamic Context dropdown capped by model metadata (up to **`1M`**), **automatic GGUF PLE / N-gram tensor detection (`-ot ...=CPU`)** to pin large lookup tables in RAM while keeping trunk + experts in GPU VRAM, Compaction Proxy with CORS header rewrite, and 1-click **`🔄 檢查更新`**.
+- **Strata (Headless)** & **Basalt (Blackwell)** with hardware guardrails and confirmation dialogs.
+
+### 4. ⏰ `nanobot` Scheduled Agent & Taiwan Push Channels
+- Powered by `nanobot-ai` + local OpenAI-compatible inference + live web search + MCP tools.
+- Supports Daily / Weekly / Interval / Once schedules with **12-hour catch-up on startup**.
+- **Taiwan-Ready Push Channels**: `Telegram` (auto Chat ID lookup), `Discord Webhook`, `LINE Messaging API`, `Slack Webhook`, `ntfy.sh`, `Bark (iPhone)`, `Email (Gmail SMTP)`, and `Custom Webhook (JSON)`.
 
 ---
 
-## 🛠️ 開發與署名
+## 🖥️ Hardware & Software Prerequisites
 
-- **Developer**: Pan Bo-Han (潘柏翰)
-- **Architecture**: Dual-GPU Tensor Splitting / PyQt6 / llama.cpp Backend
+- **OS**: Windows 10 / 11 (x64)
+- **GPU**: NVIDIA CUDA GPU(s) — e.g. RTX 5060 Ti (16GB) + RTX 3060 (12GB) dual-GPU setup
+- **Python** (for Option B source deploy): Python 3.10+ added to `PATH`
+
+---
+*Developed by Pan Bo-Han (潘柏翰) | LLM Setup Studio*

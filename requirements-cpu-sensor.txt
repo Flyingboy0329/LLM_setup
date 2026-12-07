@@ -1,0 +1,2 @@
+# Optional in-process Windows CPU telemetry; missing dependency preserves HTTP fallback.
+pythonnet==3.2.1
