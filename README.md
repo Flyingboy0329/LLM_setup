@@ -7,8 +7,18 @@
 
 ## 📥 Direct Downloads & Releases
 
-- 📦 **[Download Latest Portable Release (v1.1.5)](https://github.com/Flyingboy0329/LLM_setup/releases/latest)** — Pre-packaged `Ahpan_LLM_Setup_Tool_v1.1.5.exe` + `llama-server.exe` (`b13041` CUDA 13.5) + CUDA DLLs. Extract and run!
+- 📦 **[Download Lite Zip (~1.5 MB)](https://github.com/Flyingboy0329/LLM_setup/releases/latest)** (`LLM_Setup_Lite_v1.1.5.zip`) — Lightweight source + PowerShell bootstrapper (`Install_And_Run.ps1`); lets you fetch `llama.cpp`, `Strata`, `Basalt`, and `nanobot` on demand.
+- 📦 **[Download Portable All-in-One Zip (810 MB)](https://github.com/Flyingboy0329/LLM_setup/releases/latest)** (`LLM_Setup_Portable_v1.1.5.zip`) — Pre-packaged `Ahpan_LLM_Setup_Tool_v1.1.5.exe` + `llama-server.exe` (`b13041` CUDA 13.5) + 55 CUDA DLLs. No Python needed.
 - 🔖 Browse all versions under **[Releases](https://github.com/Flyingboy0329/LLM_setup/releases)**.
+
+---
+
+## 🔗 Upstream Engines & Credits
+
+- **llama.cpp** (GGUF Inference): https://github.com/ggml-org/llama.cpp
+- **Strata** (Headless Multi-Card & Expert-Cache): https://github.com/Niko1221/Strata
+- **Basalt** (NVIDIA Blackwell `sm_120+`): https://github.com/jesdga95/basalt
+- **nanobot** (Scheduled Autonomous Agent): https://github.com/HKUDS/nanobot
 
 ---
 
