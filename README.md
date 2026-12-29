@@ -37,25 +37,25 @@
 
 ---
 
-## 🔗 上游開源專案致謝與來源標註（Upstream Credits & Forks）
+## 🔗 上游開源專案致謝與來源標註（Upstream Open-Source Credits）
 
 本工具為開源推論引擎與 AI Agent 生態系的桌面調度控制台，**本整合包不含任何預先下載的引擎二進位檔**，所有引擎皆由使用者於程式內直接向官方倉庫下載安裝。誠摯感謝以下優秀的開源專案與作者：
 
-| 專案名稱 | 用途說明 | 官方原始倉庫（Upstream） | 個人備份（Fork） |
-| :--- | :--- | :--- | :--- |
-| **llama.cpp** | 核心 GGUF LLM / VLM 推論引擎 | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | [Flyingboy0329/llama.cpp](https://github.com/Flyingboy0329/llama.cpp) |
-| **Strata** | 多卡專家快取 / Headless LLM 引擎 | [Niko1221/Strata](https://github.com/Niko1221/Strata) | [Flyingboy0329/Strata](https://github.com/Flyingboy0329/Strata) |
-| **Basalt (Blackwell)** | NVIDIA RTX 50 系 (`sm_120+`) 推論引擎 | [jesdga95/basalt](https://github.com/jesdga95/basalt) | [Flyingboy0329/basalt](https://github.com/Flyingboy0329/basalt) |
-| **Basalt-Ada** | NVIDIA RTX 40 系 (`sm_89+`) 推論引擎 | [KurrynDev13/Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) | [Flyingboy0329/basalt](https://github.com/Flyingboy0329/basalt) |
-| **Basalt-Ampere** | NVIDIA RTX 30 系 (`sm_80+`) 推論引擎 | [dunkman/Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere) | [Flyingboy0329/basalt](https://github.com/Flyingboy0329/basalt) |
-| **stable-diffusion.cpp** | 本地圖片與影片生成推論核心 (`sd-cli`) | [leejet/stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) | [Flyingboy0329/stable-diffusion.cpp](https://github.com/Flyingboy0329/stable-diffusion.cpp) |
-| **ComfyUI** | 節點式生圖／生影工作流整合 | [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) | [Flyingboy0329/ComfyUI](https://github.com/Flyingboy0329/ComfyUI) |
-| **nanobot** | 輕量級自主排程 AI Agent | [HKUDS/nanobot](https://github.com/HKUDS/nanobot) | [Flyingboy0329/nanobot](https://github.com/Flyingboy0329/nanobot) |
-| **Hermes-Agent** | NousResearch 自主代理生態系 | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | [Flyingboy0329/hermes-agent](https://github.com/Flyingboy0329/hermes-agent) |
-| **OpenSky** | OpenSky AI Agent 工具生態 | [saadkamal/opensky](https://github.com/saadkamal/opensky) | [Flyingboy0329/opensky](https://github.com/Flyingboy0329/opensky) |
-| **LibreHardwareMonitor** | Windows CPU Package 溫度與硬體感測 | [LibreHardwareMonitor/LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | [Flyingboy0329/LibreHardwareMonitor](https://github.com/Flyingboy0329/LibreHardwareMonitor) |
-| **sherpa-onnx** | Jarvis 本地語音辨識 (SenseVoice + Silero VAD) | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | [Flyingboy0329/sherpa-onnx](https://github.com/Flyingboy0329/sherpa-onnx) |
-| **Magnitude** | 本機推論引擎官方 CLI 整合 | [magnitude.dev](https://magnitude.dev) | — |
+| 專案名稱 | 用途說明 | 官方原始倉庫（Upstream） |
+| :--- | :--- | :--- |
+| **llama.cpp** | 核心 GGUF LLM / VLM 推論引擎 | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) |
+| **Strata** | 多卡專家快取 / Headless LLM 引擎 | [Niko1221/Strata](https://github.com/Niko1221/Strata) |
+| **Basalt (Blackwell)** | NVIDIA RTX 50 系 (`sm_120+`) 推論引擎 | [jesdga95/basalt](https://github.com/jesdga95/basalt) |
+| **Basalt-Ada** | NVIDIA RTX 40 系 (`sm_89+`) 推論引擎 | [KurrynDev13/Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) |
+| **Basalt-Ampere** | NVIDIA RTX 30 系 (`sm_80+`) 推論引擎 | [dunkman/Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere) |
+| **stable-diffusion.cpp** | 本地圖片與影片生成推論核心 (`sd-cli`) | [leejet/stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) |
+| **ComfyUI** | 節點式生圖／生影工作流整合 | [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) |
+| **nanobot** | 輕量級自主排程 AI Agent | [HKUDS/nanobot](https://github.com/HKUDS/nanobot) |
+| **Hermes-Agent** | NousResearch 自主代理生態系 | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) |
+| **OpenSky** | OpenSky AI Agent 工具生態 | [saadkamal/opensky](https://github.com/saadkamal/opensky) |
+| **LibreHardwareMonitor** | Windows CPU Package 溫度與硬體感測 | [LibreHardwareMonitor/LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) |
+| **sherpa-onnx** | Jarvis 本地語音辨識 (SenseVoice + Silero VAD) | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| **Magnitude** | 本機推論引擎官方 CLI 整合 | [magnitude.dev](https://magnitude.dev) |
 
 ---
 
