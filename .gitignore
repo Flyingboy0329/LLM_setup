@@ -1,0 +1,39 @@
+# Personal configs, API keys & runtime state
+config/
+runtime/
+logs/
+backups/
+.engine_state.json
+mcp_config.json
+mcp_tools/
+*.jsonl
+
+# Downloaded engines, models & large binaries
+Models/*.gguf
+Models/*.safetensors
+Models/*.bin
+voice_models/
+engines/llama/
+engines/sd/
+engines/strata/
+engines/basalt*/
+engines/opensky/
+engines/dc_bot/node_modules/
+basalt/
+Cuda13.5/
+hardware_monitor/
+release_export/
+*.exe
+*.dll
+*.pdb
+
+# Python / Node / Rust build artifacts
+__pycache__/
+*.py[cod]
+.venv*/
+.pytest_cache/
+node_modules/
+studio_tauri/dist/
+studio_tauri/src-tauri/target/
+build/
+dist/

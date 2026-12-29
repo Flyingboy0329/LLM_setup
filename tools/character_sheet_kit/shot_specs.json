@@ -1,0 +1,133 @@
+{
+  "version": "1.0",
+  "negative_prompt": "different person, changed face, distorted anatomy, extra limbs, extra fingers, blurry, low quality, text, watermark, signature, logo, harsh shadows, cluttered background",
+  "groups": {
+    "master": {
+      "card_title": "角色基準三視圖",
+      "width": 768,
+      "height": 1152,
+      "shots": [
+        { "id": "master_closeup", "label": "正臉特寫", "width": 896, "height": 1024, "prompt": "{character}, close-up front headshot portrait looking straight at camera, neutral gentle expression, {base_hair}, {base_outfit}, pure clean white studio background, sharp focus on eyes and facial details" },
+        { "id": "master_half", "label": "主視覺半身像", "width": 768, "height": 1152, "prompt": "{character}, waist-up front portrait standing gracefully, gentle calm smile, {base_hair}, {base_outfit}, soft warm cream studio background, editorial portrait photography" },
+        { "id": "angle_01_front", "label": "1 正面", "prompt": "{character}, full body standing straight facing directly forward, arms relaxed at sides, {base_hair}, {base_outfit}, pure white seamless studio background, centered full head to toe" },
+        { "id": "angle_03_left_side", "label": "3 左側面", "prompt": "{character}, full body strict 90-degree left side profile view standing straight, {base_hair}, {base_outfit}, pure white seamless studio background, centered full head to toe" },
+        { "id": "angle_05_back", "label": "5 背面", "prompt": "{character}, full body strict rear back view facing away from camera, {base_hair}, {base_outfit}, pure white seamless studio background, centered full head to toe" }
+      ]
+    },
+    "angles_10": {
+      "card_title": "人物資訊卡・10 個方位視圖",
+      "subtitle": "用於角色設定 / 人物建模 / 形象參考",
+      "width": 640,
+      "height": 1152,
+      "shots": [
+        { "id": "angle_01_front", "label": "1 正面", "reuse": true },
+        { "id": "angle_02_left_front_45", "label": "2 左前45°", "prompt": "{character}, full body standing 45-degree front-left three-quarter view, {base_hair}, {base_outfit}, pure white studio background, full head to toe" },
+        { "id": "angle_03_left_side", "label": "3 左側面", "reuse": true },
+        { "id": "angle_04_left_back_45", "label": "4 左後45°", "prompt": "{character}, full body standing 45-degree back-left three-quarter view, {base_hair}, {base_outfit}, pure white studio background, full head to toe" },
+        { "id": "angle_05_back", "label": "5 背面", "reuse": true },
+        { "id": "angle_06_right_back_45", "label": "6 右後45°", "prompt": "{character}, full body standing 45-degree back-right three-quarter view looking slightly over shoulder, {base_hair}, {base_outfit}, pure white studio background, full head to toe" },
+        { "id": "angle_07_right_side", "label": "7 右側面", "prompt": "{character}, full body strict 90-degree right side profile view standing straight, {base_hair}, {base_outfit}, pure white studio background, full head to toe" },
+        { "id": "angle_08_right_front_45", "label": "8 右前45°", "prompt": "{character}, full body standing 45-degree front-right three-quarter view, {base_hair}, {base_outfit}, pure white studio background, full head to toe" },
+        { "id": "angle_09_slight_high", "label": "9 輕微俯視角", "prompt": "{character}, full body standing front view shot from a slight high camera angle looking gently down, {base_hair}, {base_outfit}, pure white studio background, full head to toe" },
+        { "id": "angle_10_slight_low", "label": "10 輕微仰視角", "prompt": "{character}, full body standing front view shot from a slight low camera angle, {base_hair}, {base_outfit}, pure white studio background, full head to toe" }
+      ]
+    },
+    "outfits_10": {
+      "card_title": "人物資訊卡・10 種穿搭風格",
+      "subtitle": "用於角色設定 / 人物建模 / 形象參考",
+      "width": 640,
+      "height": 1152,
+      "shots": [
+        { "id": "outfit_01", "label": "1 居家慵懶風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing oversized cream knit sweater, soft plaid lounge pants, plush home slippers, cozy natural lighting" },
+        { "id": "outfit_02", "label": "2 簡約通勤風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing crisp ivory silk blouse tucked into tailored beige wide-leg trousers, brown leather shoulder bag, minimalist loafers" },
+        { "id": "outfit_03", "label": "3 學院風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing white collared shirt under navy knit sweater vest, pleated grey mini skirt, white crew socks and black loafers, black backpack" },
+        { "id": "outfit_04", "label": "4 韓系甜美風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing pastel blush pink soft cardigan over long flowy white cotton maxi dress, white sneakers, small ivory crossbody bag" },
+        { "id": "outfit_05", "label": "5 運動休閒風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing light grey zip-up hoodie over white tank top, black athletic leggings, white running sneakers, light gym backpack" },
+        { "id": "outfit_06", "label": "6 輕熟約會風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing fitted cream V-neck long sleeve knit top, sleek champagne satin midi skirt, nude low heels, small beige clutch bag" },
+        { "id": "outfit_07", "label": "7 極簡黑白風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing fitted black long-sleeve top, high-waisted crisp white wide-leg trousers, black pointed flats, black minimalist shoulder bag" },
+        { "id": "outfit_08", "label": "8 牛仔日常風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing relaxed light-blue denim jacket over white tee, straight-leg blue jeans, white sneakers, canvas tote bag" },
+        { "id": "outfit_09", "label": "9 文藝針織風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing warm oatmeal crewneck wool sweater, earthy taupe linen long skirt, dark brown leather loafers, brown leather bag" },
+        { "id": "outfit_10", "label": "10 夏日清爽風", "prompt": "{character}, full body standing indoors near clean neutral wall, {base_hair}, wearing breezy baby-blue short-sleeve button shirt open over white camisole, crisp white shorts, white socks and sneakers, straw tote" }
+      ]
+    },
+    "hairstyles_10": {
+      "card_title": "人物資訊卡・10 種髮型變化合集",
+      "subtitle": "臉型五官維持完全一致，僅變化髮型造型",
+      "width": 640,
+      "height": 1024,
+      "shots": [
+        { "id": "hair_01", "label": "① 自然披髮", "prompt": "{character}, chest-up portrait in white camisole on soft warm off-white studio backdrop, natural long dark straight-to-soft-wave hair worn loose over shoulders with wispy bangs" },
+        { "id": "hair_02", "label": "② 低馬尾", "prompt": "{character}, chest-up three-quarter portrait in white camisole on soft warm off-white studio backdrop, neat low ponytail tied softly at nape with face-framing strands" },
+        { "id": "hair_03", "label": "③ 高馬尾（帶白色花朵髮飾）", "prompt": "{character}, chest-up portrait glancing back over shoulder with bright smile in white camisole on soft warm off-white studio backdrop, voluminous high ponytail adorned with a white floral scrunchie" },
+        { "id": "hair_04", "label": "④ 丸子頭", "prompt": "{character}, chest-up portrait in white camisole on soft warm off-white studio backdrop, cute tidy high top-knot bun hairstyle with wispy bangs and soft side tendrils" },
+        { "id": "hair_05", "label": "⑤ 半紮髮（帶白色花朵髮飾）", "prompt": "{character}, chest-up portrait in white camisole on soft warm off-white studio backdrop, half-up half-down long dark hair pinned neatly with a white floral hair accessory" },
+        { "id": "hair_06", "label": "⑥ 空氣瀏海＋側編麻花", "prompt": "{character}, chest-up portrait looking gently down in white camisole on soft warm off-white studio backdrop, airy wispy bangs with a single long side braid draped over one shoulder" },
+        { "id": "hair_07", "label": "⑦ 側分長髮", "prompt": "{character}, chest-up portrait in white camisole on soft warm off-white studio backdrop, elegant deep side-parted voluminous long dark hair swept over one shoulder" },
+        { "id": "hair_08", "label": "⑧ 濕髮感造型", "prompt": "{character}, chest-up editorial portrait in white camisole on soft warm off-white studio backdrop, trendy slightly damp glossy wet-look long dark hair with delicate wispy strands" },
+        { "id": "hair_09", "label": "⑨ 居家鬆散丸子頭", "prompt": "{character}, chest-up side-three-quarter portrait in white camisole on soft warm off-white studio backdrop, effortless messy loose home bun with soft strands around neck" },
+        { "id": "hair_10", "label": "⑩ 精緻約會大波浪捲髮", "prompt": "{character}, chest-up portrait in white camisole on soft warm off-white studio backdrop, glamorous soft big wavy curled long dark hair, romantic date styling" }
+      ]
+    },
+    "expressions_18": {
+      "card_title": "人物資訊卡・18 種日常表情",
+      "subtitle": "保持相同造型與光線，純粹切換微表情與情緒",
+      "width": 640,
+      "height": 896,
+      "shots": [
+        { "id": "exp_01", "label": "自然", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, neutral calm natural relaxed expression, soft off-white background" },
+        { "id": "exp_02", "label": "微笑", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, gentle closed-mouth warm smile, soft off-white background" },
+        { "id": "exp_03", "label": "露齒笑", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, bright cheerful open smile showing teeth, soft off-white background" },
+        { "id": "exp_04", "label": "開心大笑", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, joyful hearty laughing expression with crinkled happy eyes, soft off-white background" },
+        { "id": "exp_05", "label": "害羞", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, shy blushing expression with hands gently cupped near chin, soft off-white background" },
+        { "id": "exp_06", "label": "疑惑", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, curious puzzled expression with slight head tilt and raised eyebrow, soft off-white background" },
+        { "id": "exp_07", "label": "驚訝", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, surprised wide-eyed expression with mouth slightly open in an O shape, soft off-white background" },
+        { "id": "exp_08", "label": "委屈", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, pouty aggrieved slightly teary puppy-eyes expression, soft off-white background" },
+        { "id": "exp_09", "label": "無語", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, deadpan speechless unimpressed flat stare, soft off-white background" },
+        { "id": "exp_10", "label": "認真", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, focused serious determined gaze straight ahead, soft off-white background" },
+        { "id": "exp_11", "label": "發呆", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, spaced-out daydreaming blank gentle gaze slightly off-camera, soft off-white background" },
+        { "id": "exp_12", "label": "眨眼", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, playful cute one-eye wink with sweet smile, soft off-white background" },
+        { "id": "exp_13", "label": "困倦", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, sleepy yawning expression with hand lightly covering mouth and half-closed eyes, soft off-white background" },
+        { "id": "exp_14", "label": "生氣但克制", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, restrained annoyed expression with furrowed brows and tight lips, soft off-white background" },
+        { "id": "exp_15", "label": "撒嬌", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, cute coquettish expression resting cheeks in both hands looking sweetly at camera, soft off-white background" },
+        { "id": "exp_16", "label": "思考", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, thoughtful contemplative expression resting finger lightly on chin looking slightly upward, soft off-white background" },
+        { "id": "exp_17", "label": "輕蔑一笑", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, subtle confident playful smirk with slightly tilted head, soft off-white background" },
+        { "id": "exp_18", "label": "難過", "prompt": "{character}, front shoulders-up portrait, {base_hair}, white camisole, quiet sad downcast eyes expression looking slightly downward, soft off-white background" }
+      ]
+    },
+    "facial_details": {
+      "card_title": "人物資訊卡・五官細節卡",
+      "width": 768,
+      "height": 768,
+      "shots": [
+        { "id": "face_01_front", "label": "① 正臉", "width": 640, "height": 832, "prompt": "{character}, strict straight front face headshot portrait, {base_hair}, white camisole, neutral soft lighting, clean off-white studio backdrop" },
+        { "id": "face_02_left45", "label": "② 左前45°", "width": 640, "height": 832, "prompt": "{character}, 45-degree front-left face headshot portrait, {base_hair}, white camisole, neutral soft lighting, clean off-white studio backdrop" },
+        { "id": "face_03_right45", "label": "③ 右前45°", "width": 640, "height": 832, "prompt": "{character}, 45-degree front-right face headshot portrait, {base_hair}, white camisole, neutral soft lighting, clean off-white studio backdrop" },
+        { "id": "face_04_left90", "label": "④ 左側臉", "width": 640, "height": 832, "prompt": "{character}, strict 90-degree left side profile face portrait with hair tucked behind ear showing jawline and nose bridge clearly, white camisole, clean off-white studio backdrop" },
+        { "id": "face_05_right90", "label": "⑤ 右側臉", "width": 640, "height": 832, "prompt": "{character}, strict 90-degree right side profile face portrait with hair tucked behind ear showing jawline and nose bridge clearly, white camisole, clean off-white studio backdrop" },
+        { "id": "detail_06_eyes", "label": "⑥ 眼睛特寫", "width": 1024, "height": 576, "prompt": "{character}, extreme macro close-up of both eyes looking straight at camera, clear eyelids, natural eyelashes, soft studio catchlights, ultra sharp skin texture" },
+        { "id": "detail_07_brow_eye", "label": "⑦ 眉眼特寫", "width": 1024, "height": 576, "prompt": "{character}, three-quarter macro close-up of eyebrow and eyes angle, natural fine brow hairs, soft studio lighting, photorealistic" },
+        { "id": "detail_08_nose", "label": "⑧ 鼻部特寫", "width": 768, "height": 576, "prompt": "{character}, macro close-up of nose bridge and nose tip three-quarter angle, natural delicate proportions, soft studio light" },
+        { "id": "detail_09_lips", "label": "⑨ 唇部特寫", "width": 1024, "height": 576, "prompt": "{character}, macro close-up of natural rosy lips with gentle soft smile, realistic lip texture, soft studio light" },
+        { "id": "detail_10_ear_hairline", "label": "⑩ 髮際線與耳部特寫", "width": 1024, "height": 576, "prompt": "{character}, macro close-up of side hairline and delicate ear with hair tucked neatly behind ear, natural skin detail, soft studio light" }
+      ]
+    },
+    "poses_10": {
+      "card_title": "『人物資訊卡・身材比例與動作卡』",
+      "subtitle": "「日常站姿 / 行為動作 / 比例參考」",
+      "width": 640,
+      "height": 1152,
+      "shots": [
+        { "id": "pose_01", "label": "1. 正常站姿", "prompt": "{character}, full body standing naturally facing camera in cozy bright minimalist bedroom, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants, natural daylight" },
+        { "id": "pose_02", "label": "2. 走路", "prompt": "{character}, full body mid-stride walking forward naturally toward camera in bright minimalist room, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_03", "label": "3. 坐床邊", "prompt": "{character}, full body sitting relaxed on the edge of a tidy white bed looking softly down, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_04", "label": "4. 靠牆", "prompt": "{character}, full body casually leaning back against a clean cream wall in side three-quarter angle with hands in pockets, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_05", "label": "5. 低頭看手機", "prompt": "{character}, full body standing looking down reading a smartphone held in both hands in bright minimalist room, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_06", "label": "6. 回頭看鏡頭", "prompt": "{character}, full body standing with back mostly turned looking gracefully back over shoulder at camera, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_07", "label": "7. 整理頭髮", "prompt": "{character}, full body standing raising both hands gently to adjust hair with warm smile, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_08", "label": "8. 伸懶腰", "prompt": "{character}, full body standing stretching both arms high overhead in a relaxed morning stretch, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_09", "label": "9. 拿水杯", "prompt": "{character}, full body standing holding a clear glass of water with relaxed natural smile, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" },
+        { "id": "pose_10", "label": "10. 自然自拍", "prompt": "{character}, full body standing holding a smartphone up taking a casual cheerful selfie in bright minimalist room, {base_hair}, wearing cream knit sweater and grey wide-leg lounge pants" }
+      ]
+    }
+  }
+}

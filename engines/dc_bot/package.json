@@ -1,0 +1,9 @@
+{
+  "name": "studio-dc-bot",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}

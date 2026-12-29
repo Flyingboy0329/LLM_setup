@@ -1,0 +1,31 @@
+{
+  "name": "待命名角色",
+  "english_name": "Character Name",
+  "age": "22歲",
+  "height": "165cm",
+  "birthday": "5月20日",
+  "zodiac": "金牛座",
+  "occupation": "設計師",
+  "personality": "溫柔細膩、內心堅定、熱愛生活",
+  "likes": "閱讀、攝影、手作、自然、安靜的時光",
+  "tagline_vertical": "清新如風，溫柔堅定。在時光裡，慢慢發光。",
+  "quote_footer": "「每一個日常，都是生活的答案。」",
+  "bio": "請在這裡填寫角色的背景故事與個性簡介，排版器會自動呈現為雜誌專欄格式。",
+  "appearance_traits": [
+    "自然黑長髮，可依造型變化",
+    "清澈明亮的雙眼",
+    "溫柔自然的笑容",
+    "氣質清新、光影自然"
+  ],
+  "palette": ["#F7EFE8", "#E9B9AD", "#C7988C", "#6E5249", "#241E1C", "#3A3739", "#F5F2ED", "#C9C6C2"],
+  "tags": ["溫柔治癒", "熱愛生活", "細膩真誠", "堅持自我"],
+  "reference_photo": "",
+  "character_prompt_en": "the exact same person from the reference photo, preserving identical facial features, eyes, nose, lips, skin tone, and body proportions, clean soft studio lighting, photorealistic, high detail",
+  "base_outfit_en": "wearing a simple white sleeveless summer sundress and white sneakers",
+  "base_hair_en": "long dark hair with soft wispy bangs",
+  "representative_items": [
+    { "label": "代表配件", "prompt": "minimalist studio macro photo of a delicate white floral hair clip on warm cream linen, soft daylight" },
+    { "label": "生活興趣", "prompt": "minimalist studio photo of a fresh pastel flower bouquet wrapped in kraft paper, soft natural lighting" },
+    { "label": "日常小物", "prompt": "minimalist studio photo of an open hardcover book on a wooden table with warm sunlight" }
+  ]
+}

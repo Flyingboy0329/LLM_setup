@@ -1,0 +1,12 @@
+﻿ddgs
+tavily-python
+yfinance
+numpy
+scipy
+sympy
+beautifulsoup4
+requests
+psutil
+pynvml
+mcp
+pandas

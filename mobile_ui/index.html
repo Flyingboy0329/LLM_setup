@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#6750A4"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="LLM Remote"/>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="/icon.svg"/>
+<link rel="apple-touch-icon" href="/icon.svg"/>
+<title>LLM_Setup 遙控端</title>
+<style>
+  :root {
+    --bg: #FEF7FF; --surface: #F7F2FA; --card: #F3EDF7; --card-hi: #ECE6F0;
+    --primary: #6750A4; --on-primary: #FFFFFF; --pri-cont: #EADDFF; --on-pri-cont: #21005D;
+    --sec-cont: #E8DEF8; --outline: #CAC4D0; --track: rgba(103,80,164,0.16); --text: #1D1B20; --muted: #49454F;
+    --ok: #146C2E; --ok-bg: #C4EED0;
+  }
+  body.dark {
+    --bg: #141218; --surface: #1D1B20; --card: #211F26; --card-hi: #2B2930;
+    --primary: #D0BCFF; --on-primary: #381E72; --pri-cont: #4F378B; --on-pri-cont: #EADDFF;
+    --sec-cont: #4A4458; --outline: #49454F; --track: rgba(255,255,255,0.10); --text: #E6E0E9; --muted: #CAC4D0;
+    --ok: #6DD58C; --ok-bg: #0F5223;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 84px; transition: background .2s, color .2s; }
+  .topbar { position: sticky; top: 0; z-index: 20; height: 60px; background: var(--surface); display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--outline); }
+  .icon-btn { width: 40px; height: 40px; border-radius: 20px; border: none; background: transparent; color: var(--text); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  .topbar h1 { font-size: 18px; font-weight: 700; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; background: var(--sec-cont); color: var(--on-pri-cont); border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.active { background: var(--primary); color: var(--on-primary); }
+  .chip.out { background: transparent; border: 1px solid var(--outline); color: var(--text); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 16px; display: none; }
+  .wrap.active { display: block; }
+  .card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+  .card.hi { background: var(--pri-cont); color: var(--on-pri-cont); }
+  .card.out { background: var(--bg); border: 1px solid var(--outline); }
+  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .card.hi .sub { color: var(--on-pri-cont); opacity: 0.85; }
+  .pbar-wrap { margin-top: 10px; }
+  .pbar-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+  .pbar { height: 8px; border-radius: 99px; background: rgba(128,128,128,0.22); overflow: hidden; }
+  .pbar > i { display: block; height: 100%; border-radius: 99px; background: var(--primary); transition: width .35s; }
+  .btn { width: 100%; height: 46px; border-radius: 23px; border: none; background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn.tonal { background: var(--sec-cont); color: var(--on-pri-cont); }
+  .btn.out { background: transparent; color: var(--primary); border: 1px solid var(--outline); }
+  .btn.sm { height: 36px; font-size: 12px; border-radius: 18px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tank-card { background: var(--bg); border: 1px solid var(--outline); border-radius: 20px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .tank-svg { width: 96px; height: 96px; }
+  .tank-name { font-size: 12px; font-weight: 700; margin-top: 6px; }
+  .dual-bar { position: relative; height: 28px; border-radius: 12px; overflow: hidden; display: flex; margin-top: 10px; border: 1px solid var(--outline); }
+  .dual-seg-vram { flex: 1; background: #60A5FA; position: relative; }
+  .dual-seg-ram { flex: 1; background: #FACC15; position: relative; }
+  .dual-occ { position: absolute; bottom: 0; left: 0; height: 50%; background: #111111; transition: width .35s; }
+  .litem { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .litem-main { flex: 1; min-width: 0; }
+  .litem-t { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .litem-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .sw { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw-sl { position: absolute; inset: 0; background: var(--outline); border-radius: 13px; cursor: pointer; transition: .2s; }
+  .sw-sl:before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .sw input:checked + .sw-sl { background: var(--primary); }
+  .sw input:checked + .sw-sl:before { transform: translateX(20px); }
+  select, input[type=text], input[type=password] { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--outline); border-radius: 12px; padding: 11px 12px; font-size: 13px; }
+  input[type=range] { width: 100%; accent-color: var(--primary); }
+  .bnav { position: fixed; bottom: 0; left: 0; right: 0; height: 72px; background: var(--surface); border-top: 1px solid var(--outline); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 25; }
+  .btab { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+  .btab .pill { padding: 3px 14px; border-radius: 14px; font-size: 16px; }
+  .btab.active { color: var(--text); font-weight: 700; }
+  .btab.active .pill { background: var(--pri-cont); color: var(--on-pri-cont); }
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40; display: none; }
+  .scrim.open { display: block; }
+  .drawer { position: fixed; top: 0; bottom: 0; left: -270px; width: 260px; background: var(--surface); z-index: 50; padding: 18px 12px; transition: left .22s ease; border-top-right-radius: 24px; border-bottom-right-radius: 24px; }
+  .drawer.open { left: 0; }
+  .ditem { width: 100%; padding: 12px 16px; border-radius: 24px; border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .ditem.active { background: var(--pri-cont); color: var(--on-pri-cont); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-box { width: 100%; max-width: 480px; background: var(--surface); border-radius: 24px; padding: 18px; max-height: 80vh; display: flex; flex-direction: column; }
+  pre { background: #0B0E1A; color: #E2E8F0; border-radius: 14px; padding: 10px; font-size: 11px; overflow: auto; max-height: 50vh; white-space: pre-wrap; margin: 10px 0; }
+  .toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; z-index: 70; display: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+  <h1 id="pageTitle">LLM_Setup 首頁</h1>
+  <span class="chip ok" id="connChip">● 已連線</span>
+  <button class="icon-btn" onclick="toggleDark()" title="深淺主題">🌓</button>
+</div>
+
+<div class="scrim" id="scrim" onclick="toggleDrawer(false)"></div>
+<div class="drawer" id="drawer">
+  <div style="font-size:15px;font-weight:700;padding:8px 16px 14px;color:var(--primary)">LLM_Setup 遙控端</div>
+  <button class="ditem active" data-tab="home" onclick="switchTab('home',true)">🏠 首頁</button>
+  <button class="ditem" data-tab="schedule" onclick="switchTab('schedule',true)">⏰ 定時任務</button>
+  <button class="ditem" data-tab="deploy" onclick="switchTab('deploy',true)">🚀 部屬模型</button>
+  <button class="ditem" data-tab="connect" onclick="switchTab('connect',true)">🔗 連接</button>
+  <button class="ditem" data-tab="settings" onclick="switchTab('settings',true)">⚙️ 設定</button>
+</div>
+
+<div class="wrap" id="authBox">
+  <div class="card">
+    <div class="card-title">🔒 Tailscale 遠端驗證</div>
+    <div class="sub" style="margin-bottom:10px">請輸入電腦端「設定 → Tailscale 遠端遙控」中的存取金鑰（Token）。</div>
+    <input id="tokInput" type="password" placeholder="貼上 Remote Token" style="margin-bottom:10px"/>
+    <button class="btn" onclick="saveToken()">連線進入遙控台</button>
+  </div>
+</div>
+
+<!-- 0. 首頁 -->
+<div class="wrap active" id="tab-home">
+  <div class="card hi">
+    <div class="card-title" id="heroEngine">目前引擎狀態：OFFLINE</div>
+    <div class="sub" id="heroModel">尚未載入模型，請前往「部屬模型」啟動</div>
+    <div class="pbar-wrap">
+      <div class="pbar-lbl"><span>GPU VRAM</span><span id="lblVramBar">0 / 26.4 GB</span></div>
+      <div class="pbar"><i id="barVram" style="width:0%"></i></div>
+    </div>
+    <div class="pbar-wrap">
+      <div class="pbar-lbl"><span>系統 RAM</span><span id="lblRamBar">0 / 31.8 GB</span></div>
+      <div class="pbar"><i id="barRam" style="width:0%;background:#0284C7"></i></div>
+    </div>
+    <div class="pbar-wrap">
+      <div class="pbar-lbl"><span>SSD Pagefile 溢流</span><span id="lblSsdBar">0.0 GB</span></div>
+      <div class="pbar"><i id="barSsd" style="width:2%;background:#64748B"></i></div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" id="heroActionBtn" onclick="heroAction()">前往部屬模型</button>
+    </div>
+  </div>
+
+  <div class="row2" style="margin-bottom:12px">
+    <div class="tank-card" id="tank-cpu"></div>
+    <div class="tank-card" id="tank-ram"></div>
+    <div class="tank-card" id="tank-g0"></div>
+    <div class="tank-card" id="tank-g1"></div>
+  </div>
+
+  <div id="homeRecentTasks"></div>
+  <div class="row2">
+    <button class="btn tonal" onclick="openWebUI()">💬 立即對話 (WebUI)</button>
+    <button class="btn out" onclick="openLogsModal()">📟 查看即時日誌</button>
+  </div>
+</div>
+
+<!-- 1. 定時任務 -->
+<div class="wrap" id="tab-schedule">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="chip active" onclick="setSchFilter('all',this)">全部</button>
+    <button class="chip out" onclick="setSchFilter('on',this)">啟用中</button>
+    <button class="chip out" onclick="setSchFilter('off',this)">已停用</button>
+    <span class="chip ok">🗄️ E槽記憶已連</span>
+  </div>
+  <div id="schList"></div>
+  <div class="card out" id="schPreviewCard">
+    <div class="card-title">最新執行摘要</div>
+    <div class="sub" id="schPreviewText">尚無執行摘要</div>
+  </div>
+</div>
+
+<!-- 2. 部屬模型 -->
+<div class="wrap" id="tab-deploy">
+  <div class="card hi">
+    <div class="card-title">系統狀態監控</div>
+    <div class="sub" id="depMonSub">VRAM 載入中…｜RAM 載入中…</div>
+    <div class="dual-bar" title="上排為容量色條(淺藍VRAM/黃RAM)，下排黑色為已佔用量">
+      <div class="dual-seg-vram"><div class="dual-occ" id="dualOccVram" style="width:0%"></div></div>
+      <div class="dual-seg-ram"><div class="dual-occ" id="dualOccRam" style="width:0%"></div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;margin-top:4px;opacity:.85">
+      <span>🟦 GPU VRAM (下黑=已用)</span><span>🟨 系統 RAM (下黑=已用)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">當前系統使用方案</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="engineChips">
+      <button class="chip active" data-eng="llama.cpp" onclick="pickEngine('llama.cpp')">⚡ llama.cpp</button>
+      <button class="chip out" data-eng="strata" onclick="pickEngine('strata')">🟣 Strata</button>
+      <button class="chip out" data-eng="basalt" onclick="pickEngine('basalt')">🔥 Basalt</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="ctxLabel">Context 大小：32K (32768)</div>
+    <input type="range" id="ctxSlider" min="0" max="5" value="2" oninput="onCtxSlide(this.value)" style="margin:10px 0"/>
+    <div style="font-size:12px;font-weight:700;margin:8px 0 6px">模型選單</div>
+    <select id="selModel"></select>
+    <div style="margin-top:14px">
+      <button class="btn" onclick="startEngine()">🚀 啟動引擎</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 連接 -->
+<div class="wrap" id="tab-connect">
+  <div class="card hi">
+    <div class="card-title">Tailscale 私人內網遙控</div>
+    <div class="sub" id="conTsUrl">http://100.x.x.x:8780</div>
+    <div class="row2" style="margin-top:10px">
+      <button class="btn sm tonal" onclick="copyText(document.getElementById('conTsUrl').textContent)">📋 複製網址</button>
+      <button class="btn sm" onclick="openWebUI()">🌐 開啟 WebUI</button>
+    </div>
+  </div>
+
+  <div class="litem">
+    <div class="litem-main">
+      <div class="litem-t">ngrok 外網穿透</div>
+      <div class="litem-s" id="conNgrokSub">未啟動</div>
+    </div>
+    <label class="sw"><input type="checkbox" id="swNgrok" onchange="postApi('/api/ngrok/toggle',{})"/><span class="sw-sl"></span></label>
+  </div>
+
+  <div class="litem">
+    <div class="litem-main">
+      <div class="litem-t">MCP Server 工具閘道</div>
+      <div class="litem-s" id="conMcpSub">http://127.0.0.1:8765/mcp</div>
+    </div>
+    <button class="chip" onclick="postApi('/api/mcp/restart',{})">🔄 重啟</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">管理員金鑰 & API 端點</div>
+    <div class="sub" id="conApiEp" style="margin-bottom:8px">http://127.0.0.1:8080/v1</div>
+    <input type="text" id="conAdminKey" readonly placeholder="為保護安全，請於電腦端查看"/>
+    <div class="row2" style="margin-top:10px">
+      <button class="btn sm tonal" onclick="openWebUI()">💬 開啟 llama.ui</button>
+      <button class="btn sm out" onclick="openWebUI()">🟣 開啟 Strata</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 設定 -->
+<div class="wrap" id="tab-settings">
+  <div class="card">
+    <div class="card-title">共用模型庫路徑</div>
+    <div id="setRoots" class="sub" style="margin-top:6px">讀取中…</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="lblPriRes">主卡 GPU 0 保留顯存：1024 MiB</div>
+    <input type="range" id="slPriRes" min="1024" max="4096" step="256" value="1024" oninput="document.getElementById('lblPriRes').textContent='主卡 GPU 0 保留顯存：'+this.value+' MiB'"/>
+    <div class="card-title" id="lblSecRes" style="margin-top:12px">副卡 GPU 1 保留顯存：512 MiB</div>
+    <input type="range" id="slSecRes" min="0" max="2048" step="128" value="512" oninput="document.getElementById('lblSecRes').textContent='副卡 GPU 1 保留顯存：'+this.value+' MiB'"/>
+  </div>
+
+  <div class="litem">
+    <div class="litem-main"><div class="litem-t">引擎崩潰自動重啟</div><div class="litem-s">異常退出時自動拉起</div></div>
+    <label class="sw"><input type="checkbox" id="swAutoRestart"/><span class="sw-sl"></span></label>
+  </div>
+  <div class="litem">
+    <div class="litem-main"><div class="litem-t">允許區網直連 (0.0.0.0)</div><div class="litem-s">開放同網段裝置存取</div></div>
+    <label class="sw"><input type="checkbox" id="swLan"/><span class="sw-sl"></span></label>
+  </div>
+  <button class="btn" onclick="saveRemoteCfg()" style="margin-top:6px">💾 儲存設定</button>
+</div>
+
+<div class="bnav" id="bnav">
+  <button class="btab active" data-tab="home" onclick="switchTab('home')"><span class="pill">🏠</span>首頁</button>
+  <button class="btab" data-tab="schedule" onclick="switchTab('schedule')"><span class="pill">⏰</span>定時任務</button>
+  <button class="btab" data-tab="deploy" onclick="switchTab('deploy')"><span class="pill">🚀</span>部屬模型</button>
+  <button class="btab" data-tab="connect" onclick="switchTab('connect')"><span class="pill">🔗</span>連接</button>
+  <button class="btab" data-tab="settings" onclick="switchTab('settings')"><span class="pill">⚙️</span>設定</button>
+</div>
+
+<div class="modal" id="logsModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>📟 即時推論事件串流</b>
+      <button class="chip out" onclick="document.getElementById('logsModal').classList.remove('open')">關閉</button>
+    </div>
+    <pre id="logBox"></pre>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CTX_STEPS = [8192, 16384, 32768, 65536, 131072, 262144];
+const TAB_TITLES = { home:'LLM_Setup 首頁', schedule:'定時任務 (nanobot)', deploy:'部屬模型', connect:'遠端連接與通道', settings:'系統設定' };
+const qs = new URLSearchParams(location.search);
+if (qs.get('token')) { localStorage.setItem('llm_remote_token', qs.get('token')); history.replaceState({}, '', '/'); }
+let TOKEN = localStorage.getItem('llm_remote_token') || '';
+if (localStorage.getItem('llm_m3e_dark') === '1') document.body.classList.add('dark');
+
+let STATE = null, SELECTED_ENGINE = 'llama.cpp', SCH_FILTER = 'all';
+
+function saveToken() {
+  TOKEN = document.getElementById('tokInput').value.trim();
+  localStorage.setItem('llm_remote_token', TOKEN);
+  refresh();
+}
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('llm_m3e_dark', document.body.classList.contains('dark') ? '1' : '0');
+}
+function toggleDrawer(open) {
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('scrim').classList.toggle('open', open);
+}
+function switchTab(tab, fromDrawer) {
+  document.querySelectorAll('.wrap').forEach(w => w.classList.toggle('active', w.id === 'tab-' + tab));
+  document.querySelectorAll('.btab,.ditem').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'LLM_Setup';
+  if (fromDrawer) toggleDrawer(false);
+}
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers: {} };
+  if (TOKEN) opts.headers['Authorization'] = 'Bearer ' + TOKEN;
+  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  if (r.status === 401) throw new Error('UNAUTH');
+  return await r.json();
+}
+async function postApi(path, body) {
+  try { const res = await api(path, 'POST', body); toast(res.message || '已送出指令'); setTimeout(refresh, 700); }
+  catch (e) { toast('指令失敗'); }
+}
+function copyText(txt) { navigator.clipboard?.writeText(txt); toast('已複製：' + txt); }
+
+function escHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[ch]));
+}
+
+/* Desktop-matched thick rounded outer arc ring (ringPct) + inner liquid tank (tankPct) */
+function tankSvg(ringPct, tankPct, line1, line2, line3, ringColor, liquidColor) {
+  const rn = Number(ringPct), tn = Number(tankPct);
+  const rp = Math.max(0, Math.min(100, Number.isFinite(rn) ? rn : 0));
+  const tp = Math.max(0, Math.min(100, Number.isFinite(tn) ? tn : 0));
+  const r = 40;
+  const circ = 2 * Math.PI * r;
+  const dashOffset = circ * (1 - rp / 100);
+  const y = 96 - (72 * tp / 100) - 12;
+  const cid = 'c' + Math.random().toString(36).slice(2, 7);
+  const rc = escHtml(ringColor);
+  const lc = escHtml(liquidColor);
+  return `<svg class="tank-svg" viewBox="0 0 96 96">
+    <defs><clipPath id="${cid}"><circle cx="48" cy="48" r="34"/></clipPath></defs>
+    <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--track)" stroke-width="7"/>
+    <circle cx="48" cy="48" r="${r}" fill="none" stroke="${rc}" stroke-width="7" stroke-linecap="round"
+      stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"
+      transform="rotate(-90 48 48)"/>
+    <g clip-path="url(#${cid})">
+      <rect x="12" y="${y}" width="72" height="84" fill="${lc}" opacity="0.24"/>
+      <line x1="12" y1="${y}" x2="84" y2="${y}" stroke="${lc}" stroke-width="2"/>
+    </g>
+    <text x="48" y="33" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-weight="700">${escHtml(line1)}</text>
+    <text x="48" y="53" text-anchor="middle" font-size="16" fill="var(--text)" font-weight="800">${escHtml(line2)}</text>
+    <text x="48" y="69" text-anchor="middle" font-size="10" fill="#00E5C4" font-weight="700">${escHtml(line3)}</text>
+  </svg>`;
+}
+
+function pickEngine(eng) {
+  SELECTED_ENGINE = eng;
+  document.querySelectorAll('#engineChips .chip').forEach(c => {
+    const on = c.dataset.eng === eng;
+    c.className = 'chip ' + (on ? 'active' : 'out');
+  });
+  populateModels();
+}
+function onCtxSlide(idx) {
+  const v = CTX_STEPS[Number(idx)] || 32768;
+  document.getElementById('ctxLabel').textContent = `Context 大小：${Math.round(v/1024)}K (${v})`;
+}
+function populateModels() {
+  if (!STATE) return;
+  const sel = document.getElementById('selModel');
+  const prev = sel.value;
+  const list = (STATE.models && STATE.models[SELECTED_ENGINE]) || [];
+  sel.textContent = '';
+  if (list.length) {
+    list.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = String(m && m.id != null ? m.id : '');
+      opt.textContent = String(m && m.label != null ? m.label : '');
+      sel.appendChild(opt);
+    });
+  } else {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = '(無可用模型)';
+    sel.appendChild(opt);
+  }
+  if (prev && list.some(m => String(m && m.id) === prev)) sel.value = prev;
+}
+function startEngine() {
+  const model_id = document.getElementById('selModel').value;
+  const ctx_size = CTX_STEPS[Number(document.getElementById('ctxSlider').value)] || 32768;
+  postApi('/api/engine/start', { backend: SELECTED_ENGINE, model_id, ctx_size });
+}
+function heroAction() {
+  if (STATE && STATE.active_backend) postApi('/api/engine/stop', {});
+  else switchTab('deploy');
+}
+function openWebUI() {
+  const port = (STATE && STATE.active_port) ? STATE.active_port : 8080;
+  window.open(location.protocol + '//' + location.hostname + ':' + port + '/', '_blank');
+}
+function openLogsModal() { document.getElementById('logsModal').classList.add('open'); }
+function setSchFilter(f, btn) {
+  SCH_FILTER = f;
+  btn.parentElement.querySelectorAll('.chip').forEach(c => { if(c.onclick) c.className = 'chip ' + (c===btn?'active':'out'); });
+  renderTasks();
+}
+function saveRemoteCfg() {
+  postApi('/api/settings/save', {
+    primary_reserve_mb: Number(document.getElementById('slPriRes').value),
+    secondary_reserve_mb: Number(document.getElementById('slSecRes').value),
+    auto_restart: document.getElementById('swAutoRestart').checked,
+    lan_access: document.getElementById('swLan').checked,
+  });
+}
+
+function renderTasks() {
+  if (!STATE) return;
+  const tasks = (STATE.tasks || []).filter(t => SCH_FILTER === 'all' || (SCH_FILTER === 'on' ? t.enabled : !t.enabled));
+
+  const homeBox = document.getElementById('homeRecentTasks');
+  homeBox.textContent = '';
+  (STATE.tasks || []).slice(0, 2).forEach(t => {
+    const item = document.createElement('div');
+    item.className = 'litem';
+    item.addEventListener('click', () => switchTab('schedule'));
+    const main = document.createElement('div');
+    main.className = 'litem-main';
+    const title = document.createElement('div');
+    title.className = 'litem-t';
+    title.textContent = String(t.name || '');
+    const sub = document.createElement('div');
+    sub.className = 'litem-s';
+    sub.textContent = `${t.last_status || '待執行'} · ${t.last_run_at || t.schedule || ''}`;
+    main.appendChild(title);
+    main.appendChild(sub);
+    const arrow = document.createElement('span');
+    arrow.textContent = '›';
+    item.appendChild(main);
+    item.appendChild(arrow);
+    homeBox.appendChild(item);
+  });
+
+  const schList = document.getElementById('schList');
+  schList.textContent = '';
+  if (!tasks.length) {
+    const empty = document.createElement('div');
+    empty.className = 'sub';
+    empty.textContent = '沒有符合條件的任務';
+    schList.appendChild(empty);
+  } else {
+    tasks.forEach(t => {
+      const taskId = String(t.id || '');
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px';
+      const info = document.createElement('div');
+      const ct = document.createElement('div');
+      ct.className = 'card-title';
+      ct.textContent = String(t.name || '');
+      const cs = document.createElement('div');
+      cs.className = 'sub';
+      cs.textContent = `${t.schedule || ''} · ${t.last_status || '待執行'}`;
+      info.appendChild(ct);
+      info.appendChild(cs);
+
+      const swLbl = document.createElement('label');
+      swLbl.className = 'sw';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(t.enabled);
+      chk.addEventListener('change', () => postApi('/api/schedule/toggle', { task_id: taskId, enabled: chk.checked }));
+      const sl = document.createElement('span');
+      sl.className = 'sw-sl';
+      swLbl.appendChild(chk);
+      swLbl.appendChild(sl);
+
+      header.appendChild(info);
+      header.appendChild(swLbl);
+      card.appendChild(header);
+
+      const row = document.createElement('div');
+      row.className = 'row2';
+      row.style.marginTop = '10px';
+
+      const btnRun = document.createElement('button');
+      btnRun.className = 'btn sm tonal';
+      btnRun.textContent = '▶ 立即執行';
+      btnRun.addEventListener('click', () => postApi('/api/schedule/run', { task_id: taskId }));
+
+      const btnOut = document.createElement('button');
+      btnOut.className = 'btn sm out';
+      btnOut.textContent = '📄 查看摘要';
+      btnOut.addEventListener('click', () => {
+        document.getElementById('schPreviewText').textContent = t.last_output || '尚無輸出';
+      });
+
+      row.appendChild(btnRun);
+      row.appendChild(btnOut);
+      card.appendChild(row);
+      schList.appendChild(card);
+    });
+  }
+
+  const latest = (STATE.tasks || []).find(t => t.last_output);
+  if (latest) document.getElementById('schPreviewText').textContent = latest.last_output;
+}
+
+async function refresh() {
+  if (!TOKEN) {
+    document.querySelectorAll('.wrap').forEach(w => w.classList.remove('active'));
+    document.getElementById('authBox').classList.add('active');
+    document.getElementById('bnav').classList.add('hidden');
+    return;
+  }
+  try {
+    const st = await api('/api/status');
+    document.getElementById('authBox').classList.remove('active');
+    if (!document.querySelector('.wrap.active')) document.getElementById('tab-home').classList.add('active');
+    document.getElementById('bnav').classList.remove('hidden');
+    const firstLoad = !STATE;
+    STATE = st;
+    const hw = st.hardware || {};
+    const mb = st.memory_bars || {};
+    const active = Boolean(st.active_backend);
+    document.getElementById('connChip').textContent = active ? '● 推論運行中' : '● 已連線';
+    document.getElementById('heroEngine').textContent = active ? `目前引擎狀態：${st.active_backend} (:${st.active_port})` : '目前引擎狀態：待機中';
+    document.getElementById('heroModel').textContent = st.active_model ? `已載入模型：${st.active_model}` : '尚未載入模型';
+    document.getElementById('heroActionBtn').textContent = active ? '⏹ 一鍵停止引擎' : '🚀 前往部屬模型';
+
+    const vPct = mb.vram_usable_gb ? Math.min(100, Math.round(mb.vram_used_gb / mb.vram_usable_gb * 100)) : 0;
+    const rPct = mb.ram_total_gb ? Math.min(100, Math.round(mb.ram_used_gb / mb.ram_total_gb * 100)) : 0;
+    document.getElementById('lblVramBar').textContent = `${mb.vram_used_gb||0} / ${mb.vram_usable_gb||26.4} GB`;
+    document.getElementById('barVram').style.width = vPct + '%';
+    document.getElementById('lblRamBar').textContent = `${mb.ram_used_gb||0} / ${mb.ram_total_gb||31.8} GB`;
+    document.getElementById('barRam').style.width = rPct + '%';
+    document.getElementById('lblSsdBar').textContent = `${mb.ssd_spill_gb||0} GB`;
+    document.getElementById('depMonSub').textContent = `VRAM ${mb.vram_used_gb||0}/${mb.vram_usable_gb||26.4}G｜RAM ${mb.ram_used_gb||0}/${mb.ram_total_gb||31.8}G`;
+    document.getElementById('dualOccVram').style.width = vPct + '%';
+    document.getElementById('dualOccRam').style.width = rPct + '%';
+
+    const gpus = hw.gpus || [];
+    const g0 = gpus[0] || {}, g1 = gpus[1] || {};
+    const g0Used = parseFloat(g0.used_gb) || 0, g0Tot = parseFloat(g0.total_gb) || 15.9;
+    const g1Used = parseFloat(g1.used_gb) || 0, g1Tot = parseFloat(g1.total_gb) || 12.0;
+    const g0Pct = g0Tot > 0 ? Math.round(g0Used / g0Tot * 100) : 0;
+    const g1Pct = g1Tot > 0 ? Math.round(g1Used / g1Tot * 100) : 0;
+    const cpuPct = parseInt(hw.cpu_pct, 10) || 0;
+    const cpuTempNum = parseInt(String(hw.cpu_temp||'45').replace(/[^0-9]/g,''), 10) || 45;
+    const g0TempNum = parseInt(String(g0.temp||'40').replace(/[^0-9]/g,''), 10) || 40;
+    const g1TempNum = parseInt(String(g1.temp||'40').replace(/[^0-9]/g,''), 10) || 40;
+
+    document.getElementById('tank-cpu').innerHTML = tankSvg(cpuPct, cpuTempNum, 'CPU LOAD', `${cpuPct}%`, `${hw.cpu_temp||'--'}`, '#9D4EDD', '#8B5CF6') + '<div class="tank-name">處理器</div>';
+    document.getElementById('tank-ram').innerHTML = tankSvg(rPct, rPct, 'RAM TANK', `${rPct}%`, `${mb.ram_used_gb||0}/${mb.ram_total_gb||31.8}G`, '#00F5D4', '#06B6D4') + '<div class="tank-name">系統記憶體</div>';
+    document.getElementById('tank-g0').innerHTML = tankSvg(g0Pct, g0TempNum, 'RTX 5060 Ti', `${g0Pct}%`, `${g0Used}/${g0Tot}G · ${g0.temp||'--'}°C`, '#00B4D8', '#EC4899') + '<div class="tank-name">RTX 5060 Ti</div>';
+    document.getElementById('tank-g1').innerHTML = tankSvg(g1Pct, g1TempNum, 'RTX 3060', `${g1Pct}%`, `${g1Used}/${g1Tot}G · ${g1.temp||'--'}°C`, '#F72585', '#10B981') + '<div class="tank-name">RTX 3060</div>';
+
+    if (firstLoad) populateModels();
+    renderTasks();
+
+    const con = st.connections || {};
+    document.getElementById('conTsUrl').textContent = con.tailscale_url || location.origin;
+    document.getElementById('swNgrok').checked = !!con.ngrok_running;
+    document.getElementById('conNgrokSub').textContent = con.ngrok_running ? (`https://${con.ngrok_domain}`) : '未啟動';
+    document.getElementById('conMcpSub').textContent = `http://127.0.0.1:${con.mcp_port||8765}/mcp (${con.mcp_running?'運行中':'已停止'})`;
+    document.getElementById('conAdminKey').value = con.admin_key || '';
+
+    const set = st.settings || {};
+    const rootsBox = document.getElementById('setRoots');
+    rootsBox.textContent = '';
+    const roots = Array.isArray(set.model_roots) ? set.model_roots : [];
+    if (roots.length) {
+      roots.forEach(p => {
+        const div = document.createElement('div');
+        div.textContent = '📁 ' + String(p);
+        rootsBox.appendChild(div);
+      });
+    } else {
+      rootsBox.textContent = '預設目錄';
+    }
+    document.getElementById('swAutoRestart').checked = !!set.auto_restart;
+    document.getElementById('swLan').checked = !!set.lan_access;
+
+    const lb = document.getElementById('logBox');
+    lb.textContent = (st.logs || []).join('\n');
+    lb.scrollTop = lb.scrollHeight;
+  } catch (e) {
+    if (e.message === 'UNAUTH') { TOKEN = ''; localStorage.removeItem('llm_remote_token'); refresh(); }
+  }
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
